@@ -42,9 +42,9 @@ int main() {
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
     std::cout << "===========================================\n";
 
-    runSimulation(playerFloor, playerRoom, energy, time, score,
-                  inventory, inventoryCount, objectives, emergencyTripsLeft,
-                  horizontalConn, roomEntities, entityCounts);
+    // runSimulation(playerFloor, playerRoom, energy, time, score,
+    //               inventory, inventoryCount, objectives, emergencyTripsLeft,
+    //               horizontalConn, roomEntities, entityCounts);
 
     return 0;
 }

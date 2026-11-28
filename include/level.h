@@ -15,9 +15,17 @@ bool loadInitialState(const char* filename,
                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                       bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft);
 
-bool validateStartingRoom(int startFloor, int startRoom,
-                          const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]);
+bool validateStartingRoom(int &startFloor, int &startRoom);
 
 const char* getEntityName(char entitySymbol);
 
+
+
+extern const int verticalFromFloor[NUM_VERTICAL_CONNECTIONS];
+extern const int verticalFromRoom[NUM_VERTICAL_CONNECTIONS];
+
+extern const int verticalToFloor[NUM_VERTICAL_CONNECTIONS];
+extern const int verticalToRoom[NUM_VERTICAL_CONNECTIONS];
+
+extern const char verticalConn[NUM_VERTICAL_CONNECTIONS];
 #endif // LEVEL_H
