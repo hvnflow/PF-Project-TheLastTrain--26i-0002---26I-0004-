@@ -69,17 +69,17 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
     }
 
     string line;
-    string roomLabel = "F" + to_string(playerFloor) +
+    string roomLabel = "F" + to_string(playerFloor) + // converting int variable into string 
                        "-R" + to_string(playerRoom);
 
     int lineNumber = 0;
 
     while (getline(file, line) && lineNumber < 17)
     {
-        int position = (int)line.find(roomLabel);
+        int position = (int)line.find(roomLabel); // converting data type into int to prevent comparison clashes
 
-        if (position >= 0) //if the result isnt present line.find resut -1 >=0 is required
-            line.replace(position, roomLabel.length(), "[YOU]");
+        if (position >= 0) //if the result isnt present the output of line.find is -1 
+            line.replace(position, roomLabel.length(), "[YOU]");  // replacing the room number with you
 
         cout << line << endl;
         lineNumber++;
@@ -91,21 +91,33 @@ void renderRoomDetails(int floor, int room,
                        const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                        int entityCount)
 {
-        cout <<endl<< "============================================================" << endl;
+    if (!validateStartingRoom(floor, room))
+    {
+        cout << "Invalid room location." << endl;
+        return;
+    }
+
+    cout << endl << "============================================================" << endl;
     cout << "                      ROOM DETAILS" << endl;
     cout << "============================================================" << endl;
-    cout <<endl<< "Floor: " << floor << endl;
+
+    cout << endl << "Floor: " << floor << endl;
     cout << "Room: " << room << endl;
 
-    cout << "\nItems available:" << endl;
+    cout << endl << "Items available:" << endl;
 
     for (int i = 0; i < entityCount; i++)
     {
-        cout << getEntityName(roomEntities[floor - 1][room - 1][i])<< endl;
+        char itemSymbol = roomEntities[floor - 1][room - 1][i];
+
+        cout << getEntityName(itemSymbol)
+             << " (" << itemSymbol << ")" << endl;
     }
-    cout<<endl;
+
     if (entityCount == 0)
         cout << "No items available." << endl;
+
+    cout << endl;
 }
 
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
