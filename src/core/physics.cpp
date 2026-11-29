@@ -49,6 +49,7 @@ bool canTraverse(int targetFloor, int targetRoom, char connType,
     {
         return false;
     }
+    
     if(connType =='D' || connType == 'W')
         return true;
     
@@ -112,7 +113,7 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY],
 {
     if (inventoryCount < MAX_INVENTORY_CAPACITY)
     {
-        inventory[inventoryCount] = itemSymbol; //inventory count start from 1 and index start from 0
+        inventory[inventoryCount] = itemSymbol;
         inventoryCount++;
 
         return true;
