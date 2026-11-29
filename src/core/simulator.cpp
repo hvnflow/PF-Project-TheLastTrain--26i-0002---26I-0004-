@@ -421,205 +421,239 @@ void printQuickStatus(int energy, int time, int score)
     cout << "\n--------------------------------------\n";
 }
 void runSimulation(int& playerFloor, int& playerRoom,
-                   int& energy, int& time, int& score,
-                   char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
-                   bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
-                   char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                   char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
-                   int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
+                  int& energy, int& time, int& score,
+                  char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                  bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                  char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
+                  char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                  int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-    while(1)
+    while (1)
     {
         bool lift2Operational = objectives[OBJ_LIFT2_ACTIVE];
-        if(checkEndConditions(energy, time, objectives))
+
+        if (checkEndConditions(energy, time, objectives))
             break;
-    
+
         int command;
-        cout << "\nEnter command";
-        cout << "\n1. Move";
-        cout << "\n2. Inspect";
-        cout << "\n3. Collect";
-        cout << "\n4. Use";
-        cout << "\n5. Unlock Cabinet";
-        cout << "\n6. Prepare Train";
-        cout << "\n7. Status";
-        cout << "\n8. Map";
-        cout << "\n9. Save";
-        cout << "\n10. Load";
-        cout << "\n11. Help";
-        cout << "\n0. Quit";
-        cout << "\nChoice: ";
-        
-        
+
+        cout << endl << "Enter command";
+        cout << endl << "1. Move";
+        cout << endl << "2. Inspect";
+        cout << endl << "3. Collect";
+        cout << endl << "4. Use";
+        cout << endl << "5. Unlock Cabinet";
+        cout << endl << "6. Prepare Train";
+        cout << endl << "7. Status";
+        cout << endl << "8. Map";
+        cout << endl << "9. Save";
+        cout << endl << "10. Help";
+        cout << endl << "0. Quit";
+
+        cout << endl << "--------------------------------------" << endl;
+        cout << endl << "Choice: ";
+
         cin >> command;
 
-        if(command == 0)
+        if (command == 0)
             break;
-       
-        if (command<0||command>11)
+
+        if (command < 0 || command > 10)
         {
-            cout<<"Enter the valid command";
+            cout << "Enter the valid command" << endl;
             continue;
         }
-        
-        int colInd = playerFloor-1;
-        int rowInd = playerRoom -1;
-        
-        if(command==1)
+
+        int colInd = playerFloor - 1;
+        int rowInd = playerRoom - 1;
+
+        // MOVE
+        if (command == 1)
         {
             int targetFloor;
             int targetRoom;
 
-            cout <<endl<< "Enter destination floor: "<<endl;
+            cout << endl << "Enter destination floor: " << endl;
             cin >> targetFloor;
 
-            cout << "Enter destination room: "<<endl;
+            cout << "Enter destination room: " << endl;
             cin >> targetRoom;
-            
-            
+
             char connType;
+
             if (!isDirectlyConnected(playerFloor, playerRoom,
-                    targetFloor, targetRoom,
-                horizontalConn, connType))
+                                    targetFloor, targetRoom,
+                                    horizontalConn, connType))
             {
-                cout << "You cannot go directly from F" << 
-                playerFloor << "-R" << playerRoom<< " to F"
-                    << targetFloor << "-R" << targetRoom << endl;
+                cout << "You cannot go directly from F"
+                     << playerFloor << "-R" << playerRoom << " to F"
+                     << targetFloor << "-R" << targetRoom << endl;
             }
 
             else if (!canTraverse(targetFloor, targetRoom, connType, inventory,
-                    inventoryCount, emergencyTripsLeft, lift2Operational))
+                                 inventoryCount, emergencyTripsLeft, lift2Operational))
             {
                 if (connType == CONN_LOCKED_DOOR)
-                    cout << "The door is locked. You need the Master Key."<<endl;
+                    cout << "The door is locked. You need the Master Key." << endl;
+
                 else if (connType == '2')
                     cout << "Lift 2 is unavailable: it needs the Lift Pass and a fuse in the "
-                            "control panel, or an Emergency Access Card with trips left."<<endl;
+                            "control panel, or an Emergency Access Card with trips left." << endl;
+
                 else
-                    cout << "You cannot pass through that connection."<<endl;
+                    cout << "You cannot pass through that connection." << endl;
             }
 
-            else 
+            else
             {
-                
                 bool usedEmergency = (connType == '2' && !lift2Operational);
-                handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom, 
-                                energy, time, horizontalConn, inventory, inventoryCount,
-                                  emergencyTripsLeft, lift2Operational);
-                cout << "You moved to F" << playerFloor << "-R" << playerRoom << endl;    
-            
-                if(usedEmergency)
-                    cout<<"Emergency trip is used. Trips Left : " << emergencyTripsLeft << endl;
 
-                renderDashboard(playerFloor,playerRoom,energy,
-                    time,score,inventory, inventoryCount,
-                    emergencyTripsLeft);
+                handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom,
+                                 energy, time, horizontalConn, inventory, inventoryCount,
+                                 emergencyTripsLeft, lift2Operational);
+
+                cout << "You moved to F" << playerFloor << "-R" << playerRoom << endl;
+
+                if (usedEmergency)
+                    cout << "Emergency trip is used. Trips Left : "
+                         << emergencyTripsLeft << endl;
+
+                renderDashboard(playerFloor, playerRoom, energy,
+                               time, score, inventory, inventoryCount,
+                               emergencyTripsLeft);
 
                 printQuickStatus(energy, time, score);
-            
             }
         }
-        
-        else if (command == 2 )
+
+        // INSPECT
+        else if (command == 2)
         {
-            bool temp_code[3] = { objectives[OBJ_CLUE_4], 
-                objectives[OBJ_CLUE_2], objectives[OBJ_CLUE_7] };
-        
+            bool temp_code[3] = { objectives[OBJ_CLUE_4],
+                                  objectives[OBJ_CLUE_2],
+                                  objectives[OBJ_CLUE_7] };
+
             if (handleInspectCommand(playerFloor, playerRoom, energy, time,
-                                     roomEntities, entityCounts[colInd][rowInd], objectives, score))
+                                    roomEntities, entityCounts[colInd][rowInd],
+                                    objectives, score))
             {
-                cout << "You search the room carefully."<<endl;;
-                
+                cout << "You search the room carefully." << endl;
+
                 if (!temp_code[0] && objectives[OBJ_CLUE_4])
-                    cout << "Clue discovered: digit 4"<<endl;;
-                
-                if (!temp_code[1] && objectives[OBJ_CLUE_2]) 
-                    cout << "Clue discovered: digit 2"<<endl;
-                
-                if (!temp_code[2] && objectives[OBJ_CLUE_7]) 
-                    cout << "Clue discovered: digit 7"<<endl;
-                
-                renderRoomDetails(playerFloor, playerRoom, roomEntities, entityCounts[colInd][rowInd]);
+                    cout << "Clue discovered: digit 4" << endl;
+
+                if (!temp_code[1] && objectives[OBJ_CLUE_2])
+                    cout << "Clue discovered: digit 2" << endl;
+
+                if (!temp_code[2] && objectives[OBJ_CLUE_7])
+                    cout << "Clue discovered: digit 7" << endl;
+
+                renderRoomDetails(playerFloor, playerRoom, roomEntities,
+                                 entityCounts[colInd][rowInd]);
             }
             else
             {
-                cout << "Nothing to inspect here.\n";
+                cout << "Nothing to inspect here." << endl;
             }
+
             printQuickStatus(energy, time, score);
         }
 
+        // COLLECT
         else if (command == 3)
         {
-            char symbol;
+            bool alreadyHadCard = hasItem(inventory, inventoryCount, '$');
 
-            cout << "Enter the item symbol to collect: " << endl;
-            cin >> symbol;
+            char itemSymbol;
+            cout << "\nEnter the item symbol to collect: ";
+            cin >> itemSymbol;
 
             if (!cin)
                 break;
 
-            if (handleCollectCommand(symbol, playerFloor, playerRoom, energy, time, score,
-                                    roomEntities, entityCounts[colInd][rowInd],
+            if (handleCollectCommand(itemSymbol, playerFloor, playerRoom,
+                                    energy, time, score,
+                                    roomEntities, entityCounts[playerFloor - 1][playerRoom - 1],
                                     inventory, inventoryCount, objectives))
             {
                 cout << "Item collected successfully." << endl;
-            }
-            else if (symbol == ENT_CABINET_TRAIN_KEY && !objectives[OBJ_CABINET_UNLOCKED])
-            {
-                cout << "The train key is locked inside the cabinet." << endl;
-            }
-            else if (inventoryCount >= MAX_INVENTORY_CAPACITY)
-            {
-                cout << "Your inventory is full." << endl;
-            }
-            else
-            {
-                cout << "You cannot collect '" << symbol << "' here." << endl;
+
+                if (!alreadyHadCard && hasItem(inventory, inventoryCount, '$'))
+                {
+                    emergencyTripsLeft = 3;
+                    cout << "Emergency Access Card acquired! You now have 3 emergency lift trips." << endl;
+                }
             }
 
             printQuickStatus(energy, time, score);
         }
 
+        // USE
         else if (command == 4)
         {
             char symbol;
+
             cout << "\nEnter the item symbol to use: ";
             cin >> symbol;
-            if (!cin) break;
+
+            if (!cin)
+                break;
 
             if (handleUseCommand(symbol, playerFloor, playerRoom, energy, time, score,
                                  inventory, inventoryCount, objectives))
             {
                 if (symbol == ENT_FUSE)
-                    cout << "Fuse installed. Lift 2 is now operational!\n";
+                    cout << "Fuse installed. Lift 2 is now operational!" << endl;
+
                 else if (symbol == ENT_CAT_CARRIER)
-                    cout << "The cat is safely secured in the carrier.\n";
+                    cout << "The cat is safely secured in the carrier." << endl;
+
                 else if (symbol == ENT_MEDICAL_KIT)
-                    cout << "The injured passenger has been treated and rescued.\n";
+                    cout << "The injured passenger has been treated and rescued." << endl;
             }
             else
             {
-                cout << "You can't use '" << symbol << "' here (or you don't have it).\n";
+                cout << "You can't use '" << symbol << "' here (or you don't have it)." << endl;
             }
+
             printQuickStatus(energy, time, score);
         }
 
+        // UNLOCK CABINET
         else if (command == 5)
         {
-            char code[32];
+            string temp_valid_code;
 
             cout << "Enter the cabinet code: " << endl;
-            cin >> code;
+            cin >> temp_valid_code;
 
             if (!cin)
                 break;
 
-            handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score,
-                                    roomEntities, entityCounts[colInd][rowInd]);
+            char code[temp_valid_code.length() + 1];
+
+            for (int i = 0; i < (int)temp_valid_code.length(); i++)
+            {
+                code[i] = temp_valid_code[i];
+            }
+
+            code[(int)temp_valid_code.length()] = '\0';
+
+            if (handleUnlockCabinetCommand(code, playerFloor, playerRoom,
+                                           objectives, score, roomEntities,
+                                           entityCounts[colInd][rowInd]))
+            {
+                cout << "Cabinet unlocked successfully!" << endl;
+            }
+            else
+            {
+                cout << "Cabinet unlocking failed." << endl;
+            }
 
             printQuickStatus(energy, time, score);
         }
 
+        // PREPARE TRAIN
         else if (command == 6)
         {
             if (handlePrepareTrainCommand(playerFloor, playerRoom, score, objectives))
@@ -630,49 +664,46 @@ void runSimulation(int& playerFloor, int& playerRoom,
             printQuickStatus(energy, time, score);
         }
 
-
-               else if (command == 7)
+        // STATUS
+        else if (command == 7)
         {
             renderDashboard(playerFloor, playerRoom, energy, time, score,
-                            inventory, inventoryCount, emergencyTripsLeft);
+                           inventory, inventoryCount, emergencyTripsLeft);
+
             cout << endl;
             renderObjectivesChecklist(objectives);
         }
+
+        // MAP
         else if (command == 8)
         {
             renderAsciiBuilding(playerFloor, playerRoom);
+
             renderRoomDetails(playerFloor, playerRoom, roomEntities,
-                 entityCounts[colInd][rowInd]);;
+                             entityCounts[colInd][rowInd]);
         }
+
+        // SAVE
         else if (command == 9)
         {
             if (saveGameStateToFile(SAVE_FILE, playerFloor, playerRoom, energy, time, score,
                                     inventory, inventoryCount, objectives, emergencyTripsLeft,
                                     roomEntities, entityCounts))
-                cout << "Game saved to " << SAVE_FILE << ".\n";
+                cout << "Game saved to " << SAVE_FILE << "." << endl;
             else
-                cout << "Could not save the game.\n";
+                cout << "Could not save the game." << endl;
         }
+
+        // HELP
         else if (command == 10)
-        {
-            if (loadGameStateFromFile(SAVE_FILE, playerFloor, playerRoom, energy, time, score,
-                                      inventory, inventoryCount, objectives, emergencyTripsLeft,
-                                      roomEntities, entityCounts))
-            {
-                cout << "Game loaded from " << SAVE_FILE << ".\n";
-                renderRoomDetails(playerFloor, playerRoom, roomEntities,
-                                  entityCounts[playerFloor - 1][playerRoom - 1]);
-                printQuickStatus(energy, time, score);
-            }
-            else
-                cout << "Could not load a valid save file.\n";
-        }
-        else if (command == 11)
         {
             printHelp();
         }
+
+        else
+        {
+            cout << "You entered an invalid command." << endl;
+            continue;
         }
     }
-     
-
-
+}
