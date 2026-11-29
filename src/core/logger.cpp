@@ -4,6 +4,7 @@
 #include <iostream>
 
 using namespace std;
+
 // File persistence for savegame.txt and game_summary.txt using primitive variables
 
 bool saveGameStateToFile(const char* filename,
@@ -13,9 +14,8 @@ bool saveGameStateToFile(const char* filename,
                          const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
                          const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                          const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
-
 {
-    ofstream file(filename); //creating file
+    ofstream file(filename);
     if (!file.is_open())
         return false;
 
@@ -23,13 +23,13 @@ bool saveGameStateToFile(const char* filename,
     file << playerFloor << ' ' << playerRoom << '\n';
     file << energy << ' ' << time << ' ' << score << ' ' << emergencyTripsLeft << '\n';
 
-    file << inventoryCount; //counting amount of inventory in inventory array 
+    file << inventoryCount;
     for (int i = 0; i < inventoryCount; i++)
         file << ' ' << inventory[i];
     file << '\n';
 
     for (int i = 0; i < NUM_OBJECTIVES; i++)
-        file << (objectives[i] ? 1 : 0) << ' '; //checking wether the objective is completed or not
+        file << (objectives[i] ? 1 : 0) << ' ';
     file << '\n';
 
     for (int f = 0; f < NUM_FLOORS; f++)
@@ -43,10 +43,8 @@ bool saveGameStateToFile(const char* filename,
         }
     }
 
-    return file.good(); //return true
+    return file.good();
 }
-
-
 
 bool loadGameStateFromFile(const char* filename,
                            int& playerFloor, int& playerRoom,
@@ -57,62 +55,83 @@ bool loadGameStateFromFile(const char* filename,
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
     ifstream file(filename);
-
     if (!file.is_open())
         return false;
 
-    // Validate save file header and version
+    // Read everything into temporaries first so a bad file never corrupts the live game
     char header[32];
     int version;
+    int tFloor, tRoom, tEnergy, tTime, tScore, tTrips, tInvCount;
+    char tInv[MAX_INVENTORY_CAPACITY];
+    bool tObj[NUM_OBJECTIVES];
+    char tEnt[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
+    int tCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
 
     file >> header >> version;
-
-    if (!file || version != 1)
+    if (!file || !stringEquals(header, "LAST_TRAIN_SAVE"))
         return false;
 
-    // Read player state
-    file >> playerFloor >> playerRoom >> energy >> time >> score >> emergencyTripsLeft;
+    file >> tFloor >> tRoom >> tEnergy >> tTime >> tScore >> tTrips;
+    if (!file ||
+        tFloor < 1 || tFloor > NUM_FLOORS || tRoom < 1 || tRoom > ROOMS_PER_FLOOR ||
+        tEnergy < 0 || tEnergy > MAX_ENERGY || tTime < 0 || tTime > 100 ||
+        tScore < 0 || tTrips < 0)
+        return false;
 
-    if (!file)
-    return false;
-    file >> inventoryCount;
-
-    if (!file || inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY)
+    file >> tInvCount;
+    if (!file || tInvCount < 0 || tInvCount > MAX_INVENTORY_CAPACITY)
         return false;
 
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
-        inventory[i] = ENT_NONE;
-
-    for (int i = 0; i < inventoryCount; i++)
-        file >> inventory[i];
+        tInv[i] = ENT_NONE;
+    for (int i = 0; i < tInvCount; i++)
+        file >> tInv[i];
 
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
         int v;
         file >> v;
-        objectives[i] = (v != 0);
+        tObj[i] = (v != 0);
     }
 
     for (int f = 0; f < NUM_FLOORS; f++)
     {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++)
         {
-            file >> entityCounts[f][r];
-
-            if (!file || entityCounts[f][r] < 0 ||
-                entityCounts[f][r] > MAX_ENTITIES_PER_ROOM)
+            file >> tCounts[f][r];
+            if (!file || tCounts[f][r] < 0 || tCounts[f][r] > MAX_ENTITIES_PER_ROOM)
                 return false;
 
             for (int k = 0; k < MAX_ENTITIES_PER_ROOM; k++)
-                roomEntities[f][r][k] = ENT_NONE;
-
-            for (int k = 0; k < entityCounts[f][r]; k++)
-                file >> roomEntities[f][r][k];
+                tEnt[f][r][k] = ENT_NONE;
+            for (int k = 0; k < tCounts[f][r]; k++)
+                file >> tEnt[f][r][k];
         }
     }
 
     if (!file)
         return false;
+
+    // Commit
+    playerFloor = tFloor;
+    playerRoom = tRoom;
+    energy = tEnergy;
+    time = tTime;
+    score = tScore;
+    emergencyTripsLeft = tTrips;
+    inventoryCount = tInvCount;
+
+    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
+        inventory[i] = tInv[i];
+    for (int i = 0; i < NUM_OBJECTIVES; i++)
+        objectives[i] = tObj[i];
+    for (int f = 0; f < NUM_FLOORS; f++)
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+        {
+            entityCounts[f][r] = tCounts[f][r];
+            for (int k = 0; k < MAX_ENTITIES_PER_ROOM; k++)
+                roomEntities[f][r][k] = tEnt[f][r][k];
+        }
 
     return true;
 }
@@ -147,5 +166,5 @@ void writeGameSummaryReport(const char* filename,
     file << "[" << (objectives[OBJ_CAT_SECURED] ? 'X' : ' ') << "] Cat secured\n";
     file << "[" << (objectives[OBJ_FUSE_INSTALLED] ? 'X' : ' ') << "] Fuse installed\n";
     file << "[" << (objectives[OBJ_LIFT_PASS] ? 'X' : ' ') << "] Lift pass\n";
-    file << "[" << (objectives[OBJ_TRAIN_PREPARED] ? 'X' : ' ') << "] Train prepared\n"; 
+    file << "[" << (objectives[OBJ_TRAIN_PREPARED] ? 'X' : ' ') << "] Train prepared\n";
 }

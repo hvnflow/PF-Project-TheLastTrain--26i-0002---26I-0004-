@@ -5,7 +5,7 @@
 const int NUM_FLOORS = 5;
 const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
-const int NUM_VERTICAL_CONNECTIONS = 7;
+const int NUM_VERTICAL_CONNECTIONS = 8;
 
 
 // --- Resource Pools ---

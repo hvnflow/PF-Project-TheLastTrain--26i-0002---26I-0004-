@@ -53,20 +53,34 @@ int main()
     cin >> choice;
 
     // Load saved game
+    bool loadedGame = false;
+
     if (choice == 'Y' || choice == 'y')
     {
         cout << endl;
         cout << "Loading saved game..." << endl;
 
-        // Your existing loadGameStateFromFile() call
-        // must be inserted here using its actual signature.
+        if (!loadGameStateFromFile("out/savegame.txt",
+                                   playerFloor, playerRoom,
+                                   energy, time, score,
+                                   inventory, inventoryCount,
+                                   objectives, emergencyTripsLeft,
+                                   roomEntities, entityCounts))
+        {
+            cerr << "Saved-game loading failed (missing or invalid out/savegame.txt)." << endl;
+            return 1;
+        }
 
-        cout << "Saved-game loading failed or has not been connected." << endl;
-        return 1;
+        cout << "Saved game loaded." << endl;
+        loadedGame = true;
     }
 
     // Start a new game
-    if (choice == 'N' || choice == 'n')
+    if (loadedGame)
+    {
+        // state already restored from the save file
+    }
+    else if (choice == 'N' || choice == 'n')
     {
         if (!loadInitialState(initStateFile,
                              playerFloor, playerRoom,

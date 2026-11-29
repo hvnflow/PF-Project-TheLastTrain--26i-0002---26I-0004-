@@ -8,6 +8,7 @@
 #include "logger.h"
 #include <iostream>
 #include <string>
+#include <limits>
 
 // Modular simulation loop using primitive variables
 using namespace std;
@@ -44,7 +45,7 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
     int timeCost = 0;
 
     // Determine movement cost
-    if (connectionType == 'D' || connectionType == 'S') //door and stairs
+    if (connectionType == 'D' || connectionType == 'S' || connectionType == 'L') //door, locked door, stairs
     {
         energyCost = 2;
         timeCost = 1;
@@ -189,21 +190,20 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
     entityCount--;
 
     // Collection cost
-    energy = clampInt(energy - 1, 0, MAX_ENERGY);
-    time = clampInt(time - 1, 0, MAX_TIME);
+    applyResourceDelta(energy, time, -1, -1);
 
     // Apply resource-item bonus
     if (itemSymbol == ')')
     {
-        energy = clampInt(energy + BONUS_ENERGY_PACK, 0, MAX_ENERGY);
+        applyResourceDelta(energy, time, BONUS_ENERGY_PACK, 0);
     }
     else if (itemSymbol == '\\')
     {
-        energy = clampInt(energy + BONUS_EMERGENCY_TOOLKIT, 0, MAX_ENERGY);
+        applyResourceDelta(energy, time, BONUS_EMERGENCY_TOOLKIT, 0);
     }
     else if (itemSymbol == '&')
     {
-        time = clampInt(time + BONUS_OBSERVATION_TOKEN, 0, MAX_TIME);
+        applyResourceDelta(energy, time, 0, BONUS_OBSERVATION_TOKEN);
     }
 
     // Update objectives and award collection score
@@ -322,6 +322,17 @@ bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentR
         return false;
 
 
+    // The map already shows '^' in this room: just open the cabinet
+    for (int i = 0; i < entityCount; i++)
+    {
+        if (roomEntities[currentFloor - 1][currentRoom - 1][i] == ENT_CABINET_TRAIN_KEY)
+        {
+            objectives[OBJ_CABINET_UNLOCKED] = true;
+            applyScoreDelta(score, SCORE_CABINET_UNLOCK);
+            return true;
+        }
+    }
+
     // Find an empty slot for the Train Key
     for (int i = 0; i < MAX_ENTITIES_PER_ROOM; i++)
     {
@@ -421,6 +432,22 @@ void printQuickStatus(int energy, int time, int score)
     cout << "Costs: door/stairs 2E/1T, window 3E/2T, lift 4E/3T, other actions 1E/1T." << endl;
     cout << "--------------------------------------" << endl;
 }
+// Reads an integer; on bad input it clears the stream and returns -1.
+// Returns false only when input is closed (EOF).
+static bool readInt(int& value)
+{
+    if (cin >> value)
+        return true;
+
+    if (cin.eof())
+        return false;
+
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    value = -1;
+    return true;
+}
+
 void runSimulation(int& playerFloor, int& playerRoom,
                   int& energy, int& time, int& score,
                   char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
@@ -431,7 +458,8 @@ void runSimulation(int& playerFloor, int& playerRoom,
 {
     while (1)
     {
-        bool lift2Operational = objectives[OBJ_LIFT2_ACTIVE];
+        bool lift2Operational = objectives[OBJ_FUSE_INSTALLED] &&
+                                hasItem(inventory, inventoryCount, ENT_LIFT_PASS);
 
         if (checkEndConditions(energy, time, objectives))
             break;
@@ -456,7 +484,8 @@ void runSimulation(int& playerFloor, int& playerRoom,
         cout << endl << "--------------------------------------" << endl;
         cout << endl << "Choice: ";
 
-        cin >> command;
+        if (!readInt(command))
+            break;
 
         if (command == 0)
             break;
@@ -477,10 +506,12 @@ void runSimulation(int& playerFloor, int& playerRoom,
             int targetRoom;
 
             cout << endl << "Enter destination floor: " << endl;
-            cin >> targetFloor;
+            if (!readInt(targetFloor))
+                break;
 
             cout << "Enter destination room: " << endl;
-            cin >> targetRoom;
+            if (!readInt(targetRoom))
+                break;
 
             char connType;
 
@@ -641,19 +672,11 @@ void runSimulation(int& playerFloor, int& playerRoom,
             if (!cin)
                 break;
 
-            char code[temp_valid_code.length() + 1];
-
-            for (int i = 0; i < (int)temp_valid_code.length(); i++)
-            {
-                code[i] = temp_valid_code[i];
-            }
-
-            code[(int)temp_valid_code.length()] = '\0';
-
-            if (handleUnlockCabinetCommand(code, playerFloor, playerRoom,
+            if (handleUnlockCabinetCommand(temp_valid_code.c_str(), playerFloor, playerRoom,
                                            objectives, score, roomEntities,
                                            entityCounts[colInd][rowInd]))
             {
+                applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
                 cout << "Cabinet unlocked successfully!" << endl;
             }
             else
@@ -737,4 +760,20 @@ void runSimulation(int& playerFloor, int& playerRoom,
             printHelp();
         }
     }
+
+    // ---- End of game: report and summary file ----
+    bool victory = objectives[OBJ_MISSION_WON];
+
+    cout << endl << "===========================================" << endl;
+    if (victory)
+        cout << " MISSION COMPLETE - YOU CAUGHT THE LAST TRAIN!" << endl;
+    else if (objectives[OBJ_MISSION_FAILED])
+        cout << " MISSION FAILED - YOU RAN OUT OF "
+             << (energy <= 0 ? "ENERGY" : "TIME") << "." << endl;
+    else
+        cout << " GAME ENDED." << endl;
+    cout << " Final score: " << score << endl;
+    cout << "===========================================" << endl;
+
+    writeGameSummaryReport(SUMMARY_FILE, score, energy, time, objectives, victory);
 }

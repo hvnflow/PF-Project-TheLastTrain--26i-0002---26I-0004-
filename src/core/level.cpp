@@ -12,19 +12,19 @@ using namespace std;
 // wether the rooms have vertical connection or not 
 
 const int verticalFromFloor[NUM_VERTICAL_CONNECTIONS] =
-    {1, 2, 4, 1, 1, 2, 4};
+    {1, 2, 4, 1, 1, 2, 4, 2};
 
 const int verticalFromRoom[NUM_VERTICAL_CONNECTIONS] =
-    {1, 1, 1, 2, 3, 4, 4};
+    {1, 1, 1, 2, 3, 4, 4, 4};
 
 const int verticalToFloor[NUM_VERTICAL_CONNECTIONS] =
-    {2, 3, 5, 2, 2, 4, 5};
+    {2, 3, 5, 2, 2, 4, 5, 5};
 
 const int verticalToRoom[NUM_VERTICAL_CONNECTIONS] =
-    {1, 1, 1, 2, 3, 4, 4};
+    {1, 1, 1, 2, 3, 4, 4, 4};
 
 const char verticalConn[NUM_VERTICAL_CONNECTIONS] =
-    {'S', 'S', 'S', '1', '1', '2', '2'};
+    {'S', 'S', 'S', '1', '1', '2', '2', '2'};
 
 
 // Load initial game state
