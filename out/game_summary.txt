@@ -1,20 +1,20 @@
 THE LAST TRAIN - GAME SUMMARY
 =============================
 Result           : DEFEAT / INCOMPLETE
-Final score      : 260 / 520
-Energy remaining : 34
-Time remaining   : 9
+Final score      : 0 / 520
+Energy remaining : 100
+Time remaining   : 50
 
 Objectives
 ----------
-[X] Master Key
-[X] Clue digit 4
-[X] Clue digit 2
-[X] Clue digit 7
+[ ] Master Key
+[ ] Clue digit 4
+[ ] Clue digit 2
+[ ] Clue digit 7
 [ ] Cabinet unlocked
 [ ] Train key
-[X] Passenger rescued
-[X] Cat secured
-[X] Fuse installed
+[ ] Passenger rescued
+[ ] Cat secured
+[ ] Fuse installed
 [ ] Lift pass
 [ ] Train prepared

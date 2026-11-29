@@ -40,11 +40,11 @@ int main()
 
     // Title Screen
     cout << endl;
-    cout << "===========================================" << endl;
-    cout << "               THE LAST TRAIN              " << endl;
-    cout << "===========================================" << endl;
-    cout << "             A SURVIVAL SIMULATION         " << endl;
-    cout << "===========================================" << endl;
+    cout << "====================================================================" << endl;
+    cout << "                         THE LAST TRAIN" << endl;
+    cout << "====================================================================" << endl;
+    cout << "                    A SURVIVAL SIMULATION" << endl;
+    cout << "====================================================================" << endl;
 
     char choice;
 
@@ -93,9 +93,9 @@ int main()
         }
 
         cout << endl;
-        cout << "===========================================" << endl;
-        cout << "                BUILDING MAP               " << endl;
-        cout << "===========================================" << endl;
+        cout << "====================================================================" << endl;
+        cout << "                            BUILDING MAP" << endl;
+        cout << "====================================================================" << endl;
 
         renderAsciiBuilding(playerFloor, playerRoom);
 
@@ -123,9 +123,9 @@ int main()
 
     // Display current room and status
     cout << endl;
-    cout << "===========================================" << endl;
-    cout << "               GAME STARTED                " << endl;
-    cout << "===========================================" << endl;
+    cout << "====================================================================" << endl;
+    cout << "                           GAME STARTED" << endl;
+    cout << "====================================================================" << endl;
 
     renderRoomDetails(playerFloor, playerRoom,
                      roomEntities,
