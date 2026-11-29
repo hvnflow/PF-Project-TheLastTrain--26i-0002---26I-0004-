@@ -425,9 +425,12 @@ void printQuickStatus(int energy, int time, int score)
     cout << " 4  Use       : use an item  (* fuse @ Control Panel room, @ carrier in cat room, % kit by passenger)" << endl;
     cout << " 5  Unlock    : enter the 3-digit cabinet code (needs all clues)" << endl;
     cout << " 6  Prepare   : prepare and board the train (needs key, fuse, passenger, cat)" << endl;
-    cout << " 7  Status    : dashboard and objectives" << endl;
-    cout << " 8  Map       : building map and current room" << endl;
-    cout << " 9  Save / 10 Load : out/savegame.txt" << endl;
+    cout << " 7  Objectives: show the mission objectives checklist" << endl;
+    cout << " 8  Status    : player dashboard (position, resources, inventory)" << endl;
+    cout << " 9  Map       : building map and current room details" << endl;
+    cout << "10  Save      : save the game to out/savegame.txt" << endl;
+    cout << "11  Load      : load the game from out/savegame.txt" << endl;
+    cout << "12  Help      : show this help" << endl;
     cout << " 0  Quit" << endl;
     cout << "Costs: door/stairs 2E/1T, window 3E/2T, lift 4E/3T, other actions 1E/1T." << endl;
     cout << "--------------------------------------" << endl;

@@ -2,6 +2,7 @@
 #include "util.h"
 #include <fstream>
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -59,7 +60,7 @@ bool loadGameStateFromFile(const char* filename,
         return false;
 
     // Read everything into temporaries first so a bad file never corrupts the live game
-    char header[32];
+    string header;
     int version;
     int tFloor, tRoom, tEnergy, tTime, tScore, tTrips, tInvCount;
     char tInv[MAX_INVENTORY_CAPACITY];
@@ -68,7 +69,7 @@ bool loadGameStateFromFile(const char* filename,
     int tCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
 
     file >> header >> version;
-    if (!file || !stringEquals(header, "LAST_TRAIN_SAVE"))
+    if (!file || header != "LAST_TRAIN_SAVE" || version != 1)
         return false;
 
     file >> tFloor >> tRoom >> tEnergy >> tTime >> tScore >> tTrips;
