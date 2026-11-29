@@ -8,7 +8,14 @@
 
 using namespace std;
 // Terminal UI and dashboard rendering using primitive parameters
-
+const char* roomNames[NUM_FLOORS][ROOMS_PER_FLOOR] =
+{
+    {"Entrance Lobby", "Reception", "Waiting Area", "Utility Room"},
+    {"Lounge", "Archive", "Lab", "Meeting Room"},
+    {"Stairwell Annex", "Security Vestibule", "Animal Room", "Control Room"},
+    {"First Aid Station", "Medical Room", "Maintenance Corridor", "Office"},
+    {"Security Room", "Train Boarding Platform", "Storage Room", "Observation Deck"}
+};
 
 void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int score,
                      const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
@@ -23,6 +30,7 @@ void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int 
    
     cout <<endl<< "Player Location : Floor " << playerFloor
      << " | Room " << playerRoom << endl;
+      cout << "Room Name: " << roomNames[playerFloor - 1][playerRoom - 1] << endl;
      cout<<endl;
       cout << "------------------------------------------------------------" << endl;
     cout << "\nPLAYER STATUS" << endl;
@@ -97,12 +105,22 @@ void renderRoomDetails(int floor, int room,
         return;
     }
 
+    const char* roomNames[NUM_FLOORS][ROOMS_PER_FLOOR] =
+    {
+        {"Entrance Lobby", "Reception", "Waiting Area", "Utility Room"},
+        {"Lounge", "Archive", "Lab", "Meeting Room"},
+        {"Stairwell Annex", "Security Vestibule", "Animal Room", "Control Room"},
+        {"First Aid Station", "Medical Room", "Maintenance Corridor", "Office"},
+        {"Security Room", "Train Boarding Platform", "Storage Room", "Observation Deck"}
+    };
+
     cout << endl << "============================================================" << endl;
     cout << "                      ROOM DETAILS" << endl;
     cout << "============================================================" << endl;
 
     cout << endl << "Floor: " << floor << endl;
     cout << "Room: " << room << endl;
+    cout << "Room Name: " << roomNames[floor - 1][room - 1] << endl;
 
     cout << endl << "Items available:" << endl;
 

@@ -7,6 +7,7 @@
 #include "viewer_iface.h"
 #include "logger.h"
 #include <iostream>
+#include <string>
 
 // Modular simulation loop using primitive variables
 using namespace std;
@@ -406,19 +407,19 @@ void printQuickStatus(int energy, int time, int score)
 
  void printHelp()
 {
-    cout << "\n---------------- HELP ----------------";
-    cout << "\n 1  Move      : go to an adjacent room (door, window, stairs or lift)";
-    cout << "\n 2  Inspect   : search the room (reveals clue digits)";
-    cout << "\n 3  Collect   : pick up an item by its symbol";
-    cout << "\n 4  Use       : use an item  (* fuse @ Control Panel room, @ carrier in cat room, % kit by passenger)";
-    cout << "\n 5  Unlock    : enter the 3-digit cabinet code (needs all clues)";
-    cout << "\n 6  Prepare   : prepare and board the train (needs key, fuse, passenger, cat)";
-    cout << "\n 7  Status    : dashboard and objectives";
-    cout << "\n 8  Map       : building map and current room";
-    cout << "\n 9  Save / 10 Load : out/savegame.txt";
-    cout << "\n 0  Quit";
-    cout << "\nCosts: door/stairs 2E/1T, window 3E/2T, lift 4E/3T, other actions 1E/1T.";
-    cout << "\n--------------------------------------\n";
+    cout << endl << "---------------- HELP ----------------" << endl;
+    cout << " 1  Move      : go to an adjacent room (door, window, stairs or lift)" << endl;
+    cout << " 2  Inspect   : search the room (reveals clue digits)" << endl;
+    cout << " 3  Collect   : pick up an item by its symbol" << endl;
+    cout << " 4  Use       : use an item  (* fuse @ Control Panel room, @ carrier in cat room, % kit by passenger)" << endl;
+    cout << " 5  Unlock    : enter the 3-digit cabinet code (needs all clues)" << endl;
+    cout << " 6  Prepare   : prepare and board the train (needs key, fuse, passenger, cat)" << endl;
+    cout << " 7  Status    : dashboard and objectives" << endl;
+    cout << " 8  Map       : building map and current room" << endl;
+    cout << " 9  Save / 10 Load : out/savegame.txt" << endl;
+    cout << " 0  Quit" << endl;
+    cout << "Costs: door/stairs 2E/1T, window 3E/2T, lift 4E/3T, other actions 1E/1T." << endl;
+    cout << "--------------------------------------" << endl;
 }
 void runSimulation(int& playerFloor, int& playerRoom,
                   int& energy, int& time, int& score,
@@ -444,10 +445,12 @@ void runSimulation(int& playerFloor, int& playerRoom,
         cout << endl << "4. Use";
         cout << endl << "5. Unlock Cabinet";
         cout << endl << "6. Prepare Train";
-        cout << endl << "7. Status";
-        cout << endl << "8. Map";
-        cout << endl << "9. Save";
-        cout << endl << "10. Help";
+        cout << endl << "7. Objectives";
+        cout << endl << "8. Status";
+        cout << endl << "9. Map";
+        cout << endl << "10. Save";
+        cout << endl << "11. Load";
+        cout << endl << "12. Help";
         cout << endl << "0. Quit";
 
         cout << endl << "--------------------------------------" << endl;
@@ -458,7 +461,7 @@ void runSimulation(int& playerFloor, int& playerRoom,
         if (command == 0)
             break;
 
-        if (command < 0 || command > 10)
+        if (command < 0 || command > 12)
         {
             cout << "Enter the valid command" << endl;
             continue;
@@ -565,6 +568,7 @@ void runSimulation(int& playerFloor, int& playerRoom,
             bool alreadyHadCard = hasItem(inventory, inventoryCount, '$');
 
             char itemSymbol;
+
             cout << "\nEnter the item symbol to collect: ";
             cin >> itemSymbol;
 
@@ -581,8 +585,14 @@ void runSimulation(int& playerFloor, int& playerRoom,
                 if (!alreadyHadCard && hasItem(inventory, inventoryCount, '$'))
                 {
                     emergencyTripsLeft = 3;
-                    cout << "Emergency Access Card acquired! You now have 3 emergency lift trips." << endl;
+
+                    cout << "Emergency Access Card acquired! "
+                         << "You now have 3 emergency lift trips." << endl;
                 }
+            }
+            else
+            {
+                cout << "The item you attempted to collect could not be collected." << endl;
             }
 
             printQuickStatus(energy, time, score);
@@ -613,7 +623,8 @@ void runSimulation(int& playerFloor, int& playerRoom,
             }
             else
             {
-                cout << "You can't use '" << symbol << "' here (or you don't have it)." << endl;
+                cout << "You can't use '" << symbol
+                     << "' here (or you don't have it)." << endl;
             }
 
             printQuickStatus(energy, time, score);
@@ -664,18 +675,22 @@ void runSimulation(int& playerFloor, int& playerRoom,
             printQuickStatus(energy, time, score);
         }
 
-        // STATUS
+        // OBJECTIVES
         else if (command == 7)
         {
-            renderDashboard(playerFloor, playerRoom, energy, time, score,
-                           inventory, inventoryCount, emergencyTripsLeft);
-
             cout << endl;
             renderObjectivesChecklist(objectives);
         }
 
-        // MAP
+        // STATUS
         else if (command == 8)
+        {
+            renderDashboard(playerFloor, playerRoom, energy, time, score,
+                           inventory, inventoryCount, emergencyTripsLeft);
+        }
+
+        // MAP
+        else if (command == 9)
         {
             renderAsciiBuilding(playerFloor, playerRoom);
 
@@ -684,26 +699,42 @@ void runSimulation(int& playerFloor, int& playerRoom,
         }
 
         // SAVE
-        else if (command == 9)
+        else if (command == 10)
         {
             if (saveGameStateToFile(SAVE_FILE, playerFloor, playerRoom, energy, time, score,
                                     inventory, inventoryCount, objectives, emergencyTripsLeft,
                                     roomEntities, entityCounts))
+            {
                 cout << "Game saved to " << SAVE_FILE << "." << endl;
+            }
             else
+            {
                 cout << "Could not save the game." << endl;
+            }
+        }
+
+        // LOAD
+        else if (command == 11)
+        {
+            if (loadGameStateFromFile(SAVE_FILE, playerFloor, playerRoom, energy, time, score,
+                                      inventory, inventoryCount, objectives, emergencyTripsLeft,
+                                      roomEntities, entityCounts))
+            {
+                cout << "Game loaded successfully from " << SAVE_FILE << "." << endl;
+
+                renderDashboard(playerFloor, playerRoom, energy, time, score,
+                               inventory, inventoryCount, emergencyTripsLeft);
+            }
+            else
+            {
+                cout << "Could not load the game." << endl;
+            }
         }
 
         // HELP
-        else if (command == 10)
+        else if (command == 12)
         {
             printHelp();
-        }
-
-        else
-        {
-            cout << "You entered an invalid command." << endl;
-            continue;
         }
     }
 }
