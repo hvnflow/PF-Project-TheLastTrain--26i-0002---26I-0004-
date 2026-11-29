@@ -416,56 +416,25 @@ void printQuickStatus(int energy, int time, int score)
     cout << "[Energy " << energy << " | Time " << time << " | Score " << score << "]\n";
 }
 
-void printHelp()
+ void printHelp()
 {
-    cout << endl;
-    cout << "====================================================================" << endl;
-    cout << "                                HELP" << endl;
-    cout << "====================================================================" << endl;
-
-    cout << endl;
-    cout << "COMMANDS" << endl;
-    cout << "--------------------------------------------------------------------" << endl;
-
+    cout << endl << "---------------- HELP ----------------" << endl;
     cout << " 1  Move      : go to an adjacent room (door, window, stairs or lift)" << endl;
     cout << " 2  Inspect   : search the room (reveals clue digits)" << endl;
     cout << " 3  Collect   : pick up an item by its symbol" << endl;
-    cout << " 4  Use       : use an item on the appropriate object or location" << endl;
+    cout << " 4  Use       : use an item  (* fuse @ Control Panel room, @ carrier in cat room, % kit by passenger)" << endl;
     cout << " 5  Unlock    : enter the 3-digit cabinet code (needs all clues)" << endl;
-    cout << " 6  Prepare   : prepare and board the train" << endl;
-    cout << " 7  Objectives: show the mission objectives checklist" << endl;
-    cout << " 8  Status    : player dashboard (position, resources, inventory)" << endl;
-    cout << " 9  Map       : building map and current room details" << endl;
-    cout << "10  Save      : save the game to out/savegame.txt" << endl;
-    cout << "11  Load      : load the game from out/savegame.txt" << endl;
-    cout << "12  Help      : show this help" << endl;
-    cout << " 0  Quit      : exit the game" << endl;
-
-    cout << endl;
-    cout << "HOW TO COMPLETE THE MISSION" << endl;
-    cout << "--------------------------------------------------------------------" << endl;
-    cout << "1. Explore the building and collect useful items and clues." << endl;
-    cout << "2. Find the Master Key and all three cabinet clue digits." << endl;
-    cout << "3. Use the clues to unlock the cabinet and obtain the Train Key." << endl;
-    cout << "4. Find and collect the Medical Kit and rescue the passenger." << endl;
-    cout << "5. Find the Cat Carrier and secure the cat." << endl;
-    cout << "6. Find the Fuse and install it in the Control Room." << endl;
-    cout << "7. Obtain the Lift Pass to access the lifts." << endl;
-    cout << "8. Complete all required objectives before energy or time runs out." << endl;
-    cout << "9. Use Prepare to prepare and board the train." << endl;
-
-    cout << endl;
-    cout << "GAME COSTS" << endl;
-    cout << "--------------------------------------------------------------------" << endl;
-    cout << "Movement : Door/Stairs (2E/1T), Window (3E/2T), Lift (4E/3T)" << endl;
-    cout << "Actions  : Other actions cost 1E/1T" << endl;
-
-    cout << endl;
-    cout << "====================================================================" << endl;
+    cout << " 6  Prepare   : prepare and board the train (needs key, fuse, passenger, cat)" << endl;
+    cout << " 7  Status    : dashboard and objectives" << endl;
+    cout << " 8  Map       : building map and current room" << endl;
+    cout << " 9  Save / 10 Load : out/savegame.txt" << endl;
+    cout << " 0  Quit" << endl;
+    cout << "Costs: door/stairs 2E/1T, window 3E/2T, lift 4E/3T, other actions 1E/1T." << endl;
+    cout << "--------------------------------------" << endl;
 }
 // Reads an integer; on bad input it clears the stream and returns -1.
 // Returns false only when input is closed (EOF).
-static bool readInt(int& value)
+bool readInt(int& value)
 {
     if (cin >> value)
         return true;
@@ -512,7 +481,7 @@ void runSimulation(int& playerFloor, int& playerRoom,
         cout << endl << "12. Help";
         cout << endl << "0. Quit";
 
-        cout << endl << "--------------------------------------" << endl;
+        cout << endl << string(68, '-') << endl;
         cout << endl << "Choice: ";
 
         if (!readInt(command))
@@ -577,15 +546,12 @@ void runSimulation(int& playerFloor, int& playerRoom,
                                  energy, time, horizontalConn, inventory, inventoryCount,
                                  emergencyTripsLeft, lift2Operational);
 
-                cout << "You moved to F" << playerFloor << "-R" << playerRoom << endl;
+                cout << "You moved to F" << playerFloor << "-R"
+                     << playerRoom << endl;
 
                 if (usedEmergency)
                     cout << "Emergency trip is used. Trips Left : "
                          << emergencyTripsLeft << endl;
-
-                renderDashboard(playerFloor, playerRoom, energy,
-                               time, score, inventory, inventoryCount,
-                               emergencyTripsLeft);
 
                 printQuickStatus(energy, time, score);
             }
@@ -707,7 +673,9 @@ void runSimulation(int& playerFloor, int& playerRoom,
                                            objectives, score, roomEntities,
                                            entityCounts[colInd][rowInd]))
             {
-                applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+                applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY,
+                                  COST_ITEM_USE_TIME);
+
                 cout << "Cabinet unlocked successfully!" << endl;
             }
             else
@@ -723,7 +691,8 @@ void runSimulation(int& playerFloor, int& playerRoom,
         {
             if (handlePrepareTrainCommand(playerFloor, playerRoom, score, objectives))
             {
-                cout << "You prepare the train and everyone boards. MISSION ACCOMPLISHED!" << endl;
+                cout << "You prepare the train and everyone boards. MISSION ACCOMPLISHED!"
+                     << endl;
             }
 
             printQuickStatus(energy, time, score);
@@ -747,9 +716,6 @@ void runSimulation(int& playerFloor, int& playerRoom,
         else if (command == 9)
         {
             renderAsciiBuilding(playerFloor, playerRoom);
-
-            renderRoomDetails(playerFloor, playerRoom, roomEntities,
-                             entityCounts[colInd][rowInd]);
         }
 
         // SAVE
@@ -792,19 +758,23 @@ void runSimulation(int& playerFloor, int& playerRoom,
         }
     }
 
-    // ---- End of game: report and summary file ----
+    // End of game report
     bool victory = objectives[OBJ_MISSION_WON];
 
-    cout << endl << "===========================================" << endl;
+    cout << endl << string(68, '=') << endl;
+
     if (victory)
         cout << " MISSION COMPLETE - YOU CAUGHT THE LAST TRAIN!" << endl;
+
     else if (objectives[OBJ_MISSION_FAILED])
         cout << " MISSION FAILED - YOU RAN OUT OF "
              << (energy <= 0 ? "ENERGY" : "TIME") << "." << endl;
+
     else
         cout << " GAME ENDED." << endl;
+
     cout << " Final score: " << score << endl;
-    cout << "===========================================" << endl;
+    cout << string(68, '=') << endl;
 
     writeGameSummaryReport(SUMMARY_FILE, score, energy, time, objectives, victory);
 }

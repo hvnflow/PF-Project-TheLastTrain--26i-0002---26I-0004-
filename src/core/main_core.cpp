@@ -127,18 +127,11 @@ int main()
     cout << "                           GAME STARTED" << endl;
     cout << "====================================================================" << endl;
 
-    renderRoomDetails(playerFloor, playerRoom,
-                     roomEntities,
-                     entityCounts[playerFloor - 1][playerRoom - 1]);
 
-    renderDashboard(playerFloor, playerRoom,
-                   energy, time, score,
-                   inventory, inventoryCount,
-                   emergencyTripsLeft);
 
-    cout << endl;
 
-    renderObjectivesChecklist(objectives);
+
+
 
     // Start simulation
     runSimulation(playerFloor, playerRoom,
